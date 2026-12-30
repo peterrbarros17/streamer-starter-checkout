@@ -9,7 +9,7 @@ export function OrderSummary({ plan }: OrderSummaryProps) {
   return (
     <aside
       aria-labelledby="resumo-titulo"
-      className="rounded-2xl border border-zinc-300 bg-zinc-50 p-5 dark:border-zinc-700 dark:bg-zinc-900"
+      className="rounded-2xl border border-violet-200 bg-white/90 p-5 shadow-sm shadow-violet-900/5 dark:border-violet-800 dark:bg-violet-950/70 dark:shadow-black/30"
     >
       <h2
         id="resumo-titulo"
@@ -27,11 +27,11 @@ export function OrderSummary({ plan }: OrderSummaryProps) {
               {formatBRL(plan.priceInCents)}
             </dd>
           </div>
-          <div className="flex items-baseline justify-between gap-4 border-t border-zinc-300 pt-3 dark:border-zinc-700">
+          <div className="flex items-baseline justify-between gap-4 border-t border-violet-200 pt-3 dark:border-violet-800">
             <dt className="font-semibold text-zinc-950 dark:text-zinc-50">
               Total
             </dt>
-            <dd className="text-xl font-semibold whitespace-nowrap text-zinc-950 dark:text-zinc-50">
+            <dd className="text-xl font-semibold whitespace-nowrap text-violet-800 dark:text-violet-300">
               {formatBRL(plan.priceInCents)}
             </dd>
           </div>

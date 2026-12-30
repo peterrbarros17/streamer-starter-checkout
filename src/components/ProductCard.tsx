@@ -1,7 +1,7 @@
 export function ProductCard() {
   return (
     <section aria-labelledby="produto-titulo" className="flex flex-col gap-4">
-      <p className="text-sm font-semibold tracking-wide text-violet-800 uppercase dark:text-violet-300">
+      <p className="w-fit rounded-full bg-violet-200/70 px-3 py-1 text-sm font-semibold tracking-wide text-violet-900 uppercase dark:bg-violet-900 dark:text-violet-200">
         Produto digital
       </p>
       <h1

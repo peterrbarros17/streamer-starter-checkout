@@ -24,10 +24,10 @@ export function PlanSelector({
           return (
             <div
               key={plan.id}
-              className={`rounded-2xl border-2 bg-white p-5 transition-colors dark:bg-zinc-900 ${
+              className={`rounded-2xl border-2 bg-white/90 p-5 shadow-sm shadow-violet-900/5 transition-colors dark:bg-violet-950/70 dark:shadow-black/30 ${
                 isSelected
-                  ? "border-violet-700 dark:border-violet-400"
-                  : "border-zinc-300 dark:border-zinc-700"
+                  ? "border-violet-700 bg-violet-50 shadow-md shadow-violet-700/10 dark:border-violet-400 dark:bg-violet-900/60"
+                  : "border-violet-200 dark:border-violet-800"
               }`}
             >
               <div className="flex items-start gap-3">

@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
+/*
+ * Identidade visual do Streamer Starter Pack: roxo de live nos dois modos.
+ * Claro: fundo suave com tint violeta. Escuro: azul-arroxeado profundo com
+ * brilho violeta no topo — nada do preto/branco padrão do template.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #f5f3ff;
+  --foreground: #2e1065;
 }
 
 @theme inline {
@@ -14,13 +20,34 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+    --background: #150826;
+    --foreground: #f5f3ff;
   }
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image:
+    radial-gradient(
+      60rem 30rem at 50% -10rem,
+      rgb(167 139 250 / 0.35),
+      transparent 70%
+    ),
+    linear-gradient(180deg, #ede9fe 0%, #f5f3ff 45%, #ffffff 100%);
+  background-attachment: fixed;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-image:
+      radial-gradient(
+        60rem 30rem at 50% -10rem,
+        rgb(124 58 237 / 0.45),
+        transparent 70%
+      ),
+      linear-gradient(180deg, #2a0a4a 0%, #1b0b33 45%, #150826 100%);
+  }
 }

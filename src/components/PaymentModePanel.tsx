@@ -43,7 +43,7 @@ export function PaymentModePanel({
   disabled,
 }: PaymentModePanelProps) {
   return (
-    <fieldset className="rounded-2xl border border-dashed border-zinc-400 bg-zinc-50 p-4 dark:border-zinc-600 dark:bg-zinc-900">
+    <fieldset className="rounded-2xl border border-dashed border-violet-400 bg-violet-50/80 p-4 dark:border-violet-500 dark:bg-violet-900/40">
       <legend className="px-1 text-sm font-semibold text-zinc-950 dark:text-zinc-50">
         Modo de pagamento
       </legend>
@@ -92,13 +92,13 @@ export function PaymentModePanel({
               disabled={disabled}
               onChange={(event) => onTokenChange(event.target.value)}
               aria-describedby="token-staging-dica"
-              className="min-w-0 flex-1 rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-950 placeholder:text-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:placeholder:text-zinc-400 dark:focus-visible:outline-violet-300"
+              className="min-w-0 flex-1 rounded-xl border border-violet-400 bg-white px-4 py-3 text-base text-zinc-950 placeholder:text-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-60 dark:border-violet-500 dark:bg-violet-950 dark:text-zinc-50 dark:placeholder:text-zinc-400 dark:focus-visible:outline-violet-300"
             />
             <button
               type="button"
               onClick={onClearToken}
               disabled={disabled || token.length === 0}
-              className="rounded-xl border border-zinc-400 px-4 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-600 dark:text-zinc-50 dark:hover:bg-white/10 dark:focus-visible:outline-violet-300"
+              className="rounded-xl border border-violet-400 px-4 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-violet-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-60 dark:border-violet-500 dark:text-zinc-50 dark:hover:bg-violet-900 dark:focus-visible:outline-violet-300"
             >
               Limpar token
             </button>

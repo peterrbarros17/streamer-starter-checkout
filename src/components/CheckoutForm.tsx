@@ -45,7 +45,7 @@ interface CheckoutFormProps {
 const FIELD_ORDER: readonly CheckoutField[] = ["name", "email"];
 
 const inputClassName =
-  "w-full rounded-xl border bg-white px-4 py-3 text-base text-zinc-950 placeholder:text-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-900 dark:text-zinc-50 dark:placeholder:text-zinc-400 dark:focus-visible:outline-violet-300";
+  "w-full rounded-xl border bg-white px-4 py-3 text-base text-zinc-950 placeholder:text-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-violet-950 dark:text-zinc-50 dark:placeholder:text-zinc-400 dark:focus-visible:outline-violet-300";
 
 export function CheckoutForm({ plan }: CheckoutFormProps) {
   const [values, setValues] = useState<CheckoutFormValues>({
@@ -277,7 +277,7 @@ export function CheckoutForm({ plan }: CheckoutFormProps) {
         noValidate
         onSubmit={handleSubmit}
         aria-busy={isProcessing}
-        className="flex flex-col gap-5 rounded-2xl border border-zinc-300 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900"
+        className="flex flex-col gap-5 rounded-2xl border border-violet-200 bg-white/90 p-5 shadow-sm shadow-violet-900/5 dark:border-violet-800 dark:bg-violet-950/70 dark:shadow-black/30"
       >
         <div className="flex flex-col gap-2">
           <label
@@ -304,7 +304,7 @@ export function CheckoutForm({ plan }: CheckoutFormProps) {
             className={`${inputClassName} ${
               errors.name
                 ? "border-red-700 dark:border-red-400"
-                : "border-zinc-300 dark:border-zinc-700"
+                : "border-violet-400 dark:border-violet-500"
             }`}
           />
           {errors.name ? (
@@ -345,7 +345,7 @@ export function CheckoutForm({ plan }: CheckoutFormProps) {
             className={`${inputClassName} ${
               errors.email
                 ? "border-red-700 dark:border-red-400"
-                : "border-zinc-300 dark:border-zinc-700"
+                : "border-violet-400 dark:border-violet-500"
             }`}
           />
           <p
@@ -394,7 +394,7 @@ export function CheckoutForm({ plan }: CheckoutFormProps) {
               className={`${inputClassName} ${
                 cpfError
                   ? "border-red-700 dark:border-red-400"
-                  : "border-zinc-300 dark:border-zinc-700"
+                  : "border-violet-400 dark:border-violet-500"
               }`}
             />
             <p
@@ -419,7 +419,7 @@ export function CheckoutForm({ plan }: CheckoutFormProps) {
           <legend className="text-sm font-medium text-zinc-950 dark:text-zinc-50">
             Forma de pagamento
           </legend>
-          <div className="flex items-start gap-3 rounded-xl border-2 border-violet-700 p-4 dark:border-violet-400">
+          <div className="flex items-start gap-3 rounded-xl border-2 border-violet-700 bg-violet-50 p-4 dark:border-violet-400 dark:bg-violet-900/60">
             <input
               id="pagamento-pix"
               type="radio"
@@ -463,7 +463,7 @@ export function CheckoutForm({ plan }: CheckoutFormProps) {
           type="submit"
           disabled={isFormLocked}
           aria-busy={phase.kind === "loading"}
-          className="w-full rounded-xl bg-violet-700 px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-violet-600 dark:hover:bg-violet-500 dark:focus-visible:outline-violet-300"
+          className="w-full rounded-xl bg-gradient-to-r from-violet-700 to-fuchsia-700 px-5 py-3 text-base font-semibold text-white shadow-lg shadow-violet-700/25 transition hover:from-violet-800 hover:to-fuchsia-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-60 dark:from-violet-600 dark:to-fuchsia-600 dark:shadow-fuchsia-900/40 dark:hover:from-violet-500 dark:hover:to-fuchsia-500 dark:focus-visible:outline-violet-300"
         >
           {phase.kind === "loading"
             ? "Iniciando pagamento…"

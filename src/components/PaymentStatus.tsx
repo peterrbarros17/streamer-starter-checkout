@@ -187,7 +187,7 @@ export function PaymentStatus({
           className={`${boxClassName} ${
             phase.kind === "failed"
               ? "border-red-700 bg-red-50 text-red-950 focus-visible:outline-red-700 dark:border-red-400 dark:bg-red-950 dark:text-red-100 dark:focus-visible:outline-red-300"
-              : "border-zinc-500 bg-zinc-50 text-zinc-950 focus-visible:outline-zinc-700 dark:border-zinc-400 dark:bg-zinc-900 dark:text-zinc-50 dark:focus-visible:outline-zinc-300"
+              : "border-violet-500 bg-violet-50 text-violet-950 focus-visible:outline-violet-700 dark:border-violet-400 dark:bg-violet-950 dark:text-violet-50 dark:focus-visible:outline-violet-300"
           }`}
         >
           <p className="font-semibold">

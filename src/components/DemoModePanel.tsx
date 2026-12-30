@@ -25,7 +25,7 @@ export function DemoModePanel({
   disabled,
 }: DemoModePanelProps) {
   return (
-    <fieldset className="rounded-2xl border border-dashed border-zinc-400 bg-zinc-50 p-4 dark:border-zinc-600 dark:bg-zinc-900">
+    <fieldset className="rounded-2xl border border-dashed border-violet-400 bg-violet-50/80 p-4 dark:border-violet-500 dark:bg-violet-900/40">
       <legend className="px-1 text-sm font-semibold text-zinc-950 dark:text-zinc-50">
         Modo demo — pagamento simulado
       </legend>
