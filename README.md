@@ -21,7 +21,8 @@ alertas e cenas prontas para começar a transmitir com identidade visual).
 Pré-requisito: Node 24 (ver `.nvmrc`; o `package.json` aceita `>=20`).
 Nenhuma variável de ambiente é necessária: o projeto não usa `.env` nem
 chaves em código (o token de staging, quando usado, é informado na tela —
-ver a seção de integração).
+ver a seção de integração). O arquivo `.env.example` existe só para
+documentar isso; não há variável para definir.
 
 ```bash
 npm ci
