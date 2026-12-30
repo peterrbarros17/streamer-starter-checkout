@@ -4,7 +4,7 @@ Página de checkout front-end de um produto digital, feita para o desafio
 técnico de desenvolvedor front-end júnior da **Juntos se Faz**. Sem back-end
 próprio e sem nenhum segredo no navegador.
 
-**Demo:** _[link após o deploy — preencher no JSF-10]_
+**Demo:** https://streamer-starter-checkout.vercel.app
 
 ## O produto
 
