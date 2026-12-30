@@ -1,4 +1,16 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Streamer Starter Checkout
+
+Checkout front-end do desafio técnico da Juntos se Faz (README completo no
+ticket JSF-09; decisões em `SPEC.md`).
+
+> **Nota sobre o gateway:** nenhum dos gateways indicados oferece fluxo
+> oficial só de navegador sem expor segredo. O checkout tem modo demo
+> (padrão, simulado e identificado) e modo staging da Juntos Se Faz com
+> token informado localmente pelo usuário, guardado só em `sessionStorage`.
+> A conta de staging foi criada, mas a ativação que libera o token custa
+> R$ 8,90 via Pix — cobrança comunicada conforme o enunciado — e a decisão
+> foi não pagá-la; o staging está implementado contra o contrato do painel
+> e o demo sustenta a demonstração.
 
 ## Getting Started
 

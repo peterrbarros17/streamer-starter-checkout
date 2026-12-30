@@ -37,6 +37,27 @@ export function validateEmail(email: string): string | undefined {
   return undefined;
 }
 
+/**
+ * CPF só é pedido no modo staging, porque a API da Juntos Se Faz exige o
+ * documento do cliente. Validação de formato: 11 dígitos, aceitando a
+ * máscara comum (000.000.000-00). Quem valida o documento de verdade é o
+ * gateway — aqui é só experiência do usuário, sem persistir o CPF.
+ */
+export function normalizeCpf(cpf: string): string {
+  return cpf.replace(/\D/g, "");
+}
+
+export function validateCpf(cpf: string): string | undefined {
+  const digits = normalizeCpf(cpf);
+  if (digits.length === 0) {
+    return "Informe o CPF: a API de staging exige o documento do cliente.";
+  }
+  if (digits.length !== 11) {
+    return "Confira o CPF: ele precisa ter 11 dígitos, com ou sem pontos e traço.";
+  }
+  return undefined;
+}
+
 const FIELD_VALIDATORS: Record<
   CheckoutField,
   (value: string) => string | undefined

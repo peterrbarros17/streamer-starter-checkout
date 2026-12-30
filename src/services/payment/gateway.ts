@@ -15,6 +15,13 @@ export interface PaymentRequest {
   planId: PlanId;
   amountInCents: number;
   method: "pix";
+  /** Descrição do pedido para o gateway (ex.: nome do plano). */
+  description?: string;
+  /**
+   * CPF do cliente, exigido pela API de staging da Juntos Se Faz.
+   * Só é coletado no modo staging; o demo nunca pede documento.
+   */
+  customerDocument?: string;
 }
 
 export type PaymentStatus = "pending" | "succeeded" | "canceled" | "failed";
@@ -24,6 +31,10 @@ export interface PaymentResult {
   status: PaymentStatus;
   /** Mensagem amigável em português, quando o gateway tem algo a dizer. */
   message?: string;
+  /** Pix copia-e-cola devolvido pelo gateway, quando houver. */
+  pixCode?: string;
+  /** Expiração do Pix em ISO 8601, quando o gateway informar. */
+  expiresAt?: string;
 }
 
 export interface PaymentGateway {

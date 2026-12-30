@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Plan } from "@/domain/plans";
 import { formatBRL } from "@/lib/format";
 
@@ -8,7 +8,14 @@ import { formatBRL } from "@/lib/format";
 export type PaymentPhase =
   | { kind: "idle" }
   | { kind: "loading" }
-  | { kind: "pending"; paymentId: string; message?: string }
+  | {
+      kind: "pending";
+      paymentId: string;
+      message?: string;
+      pixCode?: string;
+      expiresAt?: string;
+      isStaging?: boolean;
+    }
   | { kind: "succeeded"; paymentId: string }
   | { kind: "failed"; message?: string }
   | { kind: "canceled"; message?: string };
@@ -39,6 +46,20 @@ export function PaymentStatus({
   onRetry,
 }: PaymentStatusProps) {
   const boxRef = useRef<HTMLDivElement>(null);
+  const [copyFeedback, setCopyFeedback] = useState<string | undefined>(
+    undefined,
+  );
+
+  async function copyPixCode(pixCode: string) {
+    try {
+      await navigator.clipboard.writeText(pixCode);
+      setCopyFeedback("Código Pix copiado.");
+    } catch {
+      setCopyFeedback(
+        "Não foi possível copiar automaticamente — selecione o código e copie manualmente.",
+      );
+    }
+  }
 
   // Ao chegar num estado final, o foco vai para a caixa de status: quem usa
   // teclado ou leitor de tela não fica perdido procurando o que aconteceu.
@@ -74,6 +95,48 @@ export function PaymentStatus({
               <span className="font-mono">{phase.paymentId}</span>
             )}
           </p>
+          {phase.isStaging ? (
+            <p className="mt-2 font-medium">
+              Ambiente staging — código Pix simulado, não pagável.
+            </p>
+          ) : null}
+          {phase.pixCode ? (
+            <div className="mt-3 flex flex-col gap-2">
+              <label
+                htmlFor="pix-copia-e-cola"
+                className="text-sm font-medium"
+              >
+                Pix copia-e-cola
+              </label>
+              <textarea
+                id="pix-copia-e-cola"
+                readOnly
+                rows={3}
+                value={phase.pixCode}
+                className="w-full rounded-lg border border-current bg-transparent p-3 font-mono text-xs leading-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 dark:focus-visible:outline-violet-300"
+              />
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => void copyPixCode(phase.pixCode ?? "")}
+                  className={secondaryButtonClassName}
+                >
+                  Copiar código Pix
+                </button>
+                {copyFeedback ? <span>{copyFeedback}</span> : null}
+              </div>
+              {phase.expiresAt ? (
+                <p>
+                  Expira em{" "}
+                  {new Intl.DateTimeFormat("pt-BR", {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  }).format(new Date(phase.expiresAt))}
+                  .
+                </p>
+              ) : null}
+            </div>
+          ) : null}
           <div className="mt-3 flex flex-wrap gap-3">
             <button
               type="button"

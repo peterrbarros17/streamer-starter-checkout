@@ -29,7 +29,9 @@ Resumo do pedido sempre visível, atualizado ao trocar de plano.
 - E-mail
 - Método de pagamento: Pix
 
-Não coletamos CPF nem dados de cartão: menos dado sensível, menos risco.
+Não coletamos dados de cartão. CPF só aparece no modo staging, porque a
+API da Juntos Se Faz exige o documento do cliente; ele não é persistido
+nem enviado a outro lugar além da API. No demo, nenhum documento é pedido.
 
 ## Estados da interface
 
@@ -60,6 +62,23 @@ Por isso a UI fala com uma interface `PaymentGateway`, com duas implementações
    é commitado, logado ou colocado em variável `NEXT_PUBLIC_*`. Se a API
    bloquear a chamada do navegador (ex.: CORS), a limitação fica documentada
    no README e o modo demo sustenta a demonstração.
+
+Contrato real lido no painel da conta em 30/12/2026: base
+`https://api.juntosefaz.com.br`, `Authorization: Bearer <token>` (credencial
+única, sem chave pública); criar Pix em `POST /pix` com `amount` em
+centavos, `description` e `customer { name, email, document }`, resposta
+com `id`, `status`, `pix_code` (copia-e-cola, sem imagem de QR — por isso a
+tela mostra o copia-e-cola com botão copiar, sem adicionar biblioteca de
+QR) e `expires_at`; status em `GET /pix/:id`, sem webhook documentado,
+então a tela faz polling com limite de tentativas além do botão manual.
+
+A conta foi criada, mas a ativação que libera o token custa um pagamento
+único de R$ 8,90 via Pix. Conforme o enunciado manda comunicar cobrança do
+gateway, ela fica registrada aqui e no README; a decisão foi não pagar a
+ativação e implementar o staging contra o contrato documentado, com o demo
+como demonstração principal. Sem token ativo, a chamada do navegador
+(CORS) não pôde ser testada: falha de rede/CORS e token inválido viram
+mensagens claras na tela, sem quebrar o fluxo.
 
 Trocar demo ↔ staging é trocar a implementação, não a tela.
 

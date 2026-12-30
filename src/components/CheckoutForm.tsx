@@ -1,19 +1,42 @@
 "use client";
 
-import { useMemo, useRef, useState, type FormEvent } from "react";
 import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
+import {
+  normalizeCpf,
   validateCheckoutField,
   validateCheckoutForm,
+  validateCpf,
   type CheckoutField,
   type CheckoutFormErrors,
   type CheckoutFormValues,
 } from "@/domain/checkout";
 import type { Plan } from "@/domain/plans";
 import { formatBRL } from "@/lib/format";
+import {
+  clearSessionToken,
+  loadSessionToken,
+  saveSessionToken,
+} from "@/lib/session-token";
 import { createPaymentGateway } from "@/services/payment/factory";
-import type { DemoScenario, PaymentResult } from "@/services/payment/gateway";
+import type {
+  DemoScenario,
+  PaymentMode,
+  PaymentResult,
+} from "@/services/payment/gateway";
 import { DemoModePanel } from "./DemoModePanel";
+import { PaymentModePanel } from "./PaymentModePanel";
 import { PaymentStatus, type PaymentPhase } from "./PaymentStatus";
+
+/** Polling do staging: consulta a cada 5s, no máximo ~2,5 minutos. */
+const POLLING_INTERVAL_MS = 5000;
+const POLLING_MAX_ATTEMPTS = 30;
 
 interface CheckoutFormProps {
   plan: Plan;
@@ -30,7 +53,18 @@ export function CheckoutForm({ plan }: CheckoutFormProps) {
     email: "",
   });
   const [errors, setErrors] = useState<CheckoutFormErrors>({});
+  const [mode, setMode] = useState<PaymentMode>("demo");
   const [scenario, setScenario] = useState<DemoScenario>("success");
+  // Token recuperado da sessão do navegador. O campo só aparece no modo
+  // staging (ação do usuário, pós-hidratação), então ler no cliente aqui
+  // não gera divergência com o HTML do servidor, que começa no demo.
+  const [stagingToken, setStagingToken] = useState(() =>
+    typeof window === "undefined" ? "" : loadSessionToken(),
+  );
+  // CPF só existe no modo staging (a API exige o documento) e nunca é
+  // persistido: vive só neste estado, durante a tentativa de pagamento.
+  const [cpf, setCpf] = useState("");
+  const [cpfError, setCpfError] = useState<string | undefined>(undefined);
   const [phase, setPhase] = useState<PaymentPhase>({ kind: "idle" });
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   // Plano capturado no momento do pagamento: a confirmação mostra o que foi
@@ -40,13 +74,31 @@ export function CheckoutForm({ plan }: CheckoutFormProps) {
     {},
   );
   const payButtonRef = useRef<HTMLButtonElement>(null);
+  const cpfInputRef = useRef<HTMLInputElement>(null);
+  const tokenInputRef = useRef<HTMLInputElement>(null);
+
+  function updateStagingToken(token: string) {
+    setStagingToken(token);
+    saveSessionToken(token.trim());
+  }
+
+  function clearStagingToken() {
+    setStagingToken("");
+    clearSessionToken();
+    tokenInputRef.current?.focus();
+  }
 
   // A tela só conhece a interface PaymentGateway; a factory decide a
-  // implementação (demo agora, staging no JSF-06).
-  const gateway = useMemo(
-    () => createPaymentGateway("demo", scenario),
-    [scenario],
-  );
+  // implementação. Staging sem token não cria gateway: o submit orienta a
+  // informar o token ou voltar ao demo, sem fingir sucesso.
+  const gateway = useMemo(() => {
+    if (mode === "staging") {
+      return stagingToken.trim()
+        ? createPaymentGateway("staging", scenario, stagingToken.trim())
+        : null;
+    }
+    return createPaymentGateway("demo", scenario);
+  }, [mode, scenario, stagingToken]);
 
   const isProcessing = phase.kind === "loading" || phase.kind === "pending";
   const isFormLocked = isProcessing || phase.kind === "succeeded";
@@ -69,41 +121,80 @@ export function CheckoutForm({ plan }: CheckoutFormProps) {
     }));
   }
 
-  function applyResult(result: PaymentResult) {
-    switch (result.status) {
-      case "pending":
-        setPhase({
-          kind: "pending",
-          paymentId: result.paymentId,
-          message: result.message,
-        });
-        break;
-      case "succeeded":
-        setPhase({ kind: "succeeded", paymentId: result.paymentId });
-        break;
-      case "failed":
-        setPhase({ kind: "failed", message: result.message });
-        break;
-      case "canceled":
-        setPhase({ kind: "canceled", message: result.message });
-        break;
-    }
-  }
+  const applyResult = useCallback(
+    (result: PaymentResult) => {
+      switch (result.status) {
+        case "pending":
+          setPhase((current) => ({
+            kind: "pending",
+            paymentId: result.paymentId,
+            message: result.message,
+            // A consulta de status pode não trazer o copia-e-cola de novo:
+            // preserva o que a criação do Pix devolveu.
+            pixCode:
+              result.pixCode ??
+              (current.kind === "pending" ? current.pixCode : undefined),
+            expiresAt:
+              result.expiresAt ??
+              (current.kind === "pending" ? current.expiresAt : undefined),
+            isStaging: mode === "staging",
+          }));
+          break;
+        case "succeeded":
+          setPhase({ kind: "succeeded", paymentId: result.paymentId });
+          break;
+        case "failed":
+          setPhase({ kind: "failed", message: result.message });
+          break;
+        case "canceled":
+          setPhase({ kind: "canceled", message: result.message });
+          break;
+      }
+    },
+    [mode],
+  );
 
-  async function checkStatus(paymentId: string) {
-    setIsCheckingStatus(true);
-    try {
-      applyResult(await gateway.getPaymentStatus(paymentId));
-    } catch {
-      setPhase({
-        kind: "failed",
-        message:
-          "Não conseguimos confirmar o pagamento agora. Verifique sua conexão e tente novamente — nada foi cobrado.",
-      });
-    } finally {
-      setIsCheckingStatus(false);
+  const checkStatus = useCallback(
+    async (paymentId: string) => {
+      if (!gateway) {
+        return;
+      }
+      setIsCheckingStatus(true);
+      try {
+        applyResult(await gateway.getPaymentStatus(paymentId));
+      } catch {
+        setPhase({
+          kind: "failed",
+          message:
+            "Não conseguimos confirmar o pagamento agora. Verifique sua conexão e tente novamente — nada foi cobrado.",
+        });
+      } finally {
+        setIsCheckingStatus(false);
+      }
+    },
+    [applyResult, gateway],
+  );
+
+  // Polling do staging: sem webhook documentado, a tela consulta o status
+  // periodicamente enquanto estiver pendente, com limite de tentativas.
+  // O botão manual "Verificar status" continua disponível depois disso.
+  const pendingPaymentId =
+    phase.kind === "pending" && phase.isStaging ? phase.paymentId : null;
+  useEffect(() => {
+    if (!pendingPaymentId) {
+      return;
     }
-  }
+    let attempts = 0;
+    const interval = window.setInterval(() => {
+      attempts += 1;
+      if (attempts > POLLING_MAX_ATTEMPTS) {
+        window.clearInterval(interval);
+        return;
+      }
+      void checkStatus(pendingPaymentId);
+    }, POLLING_INTERVAL_MS);
+    return () => window.clearInterval(interval);
+  }, [checkStatus, pendingPaymentId]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -119,6 +210,27 @@ export function CheckoutForm({ plan }: CheckoutFormProps) {
       return;
     }
 
+    if (mode === "staging") {
+      const nextCpfError = validateCpf(cpf);
+      setCpfError(nextCpfError);
+      if (nextCpfError) {
+        cpfInputRef.current?.focus();
+        return;
+      }
+      if (!gateway) {
+        setPhase({
+          kind: "failed",
+          message:
+            "Informe o token de staging para pagar neste modo, ou volte ao modo demo para ver o fluxo completo. Nada foi cobrado.",
+        });
+        tokenInputRef.current?.focus();
+        return;
+      }
+    }
+    if (!gateway) {
+      return;
+    }
+
     setPaidPlan(plan);
     setPhase({ kind: "loading" });
     try {
@@ -128,11 +240,14 @@ export function CheckoutForm({ plan }: CheckoutFormProps) {
         planId: plan.id,
         amountInCents: plan.priceInCents,
         method: "pix",
+        description: `Streamer Starter Pack — Plano ${plan.name}`,
+        customerDocument:
+          mode === "staging" ? normalizeCpf(cpf) : undefined,
       });
       applyResult(created);
-      if (created.status === "pending") {
-        // Pix gerado: aguarda a confirmação consultando o status, como
-        // faria com o gateway real.
+      if (created.status === "pending" && mode === "demo") {
+        // No demo, consulta o desfecho do cenário. No staging, quem
+        // acompanha é o polling (e o botão manual), como num Pix real.
         await checkStatus(created.paymentId);
       }
     } catch {
@@ -249,6 +364,57 @@ export function CheckoutForm({ plan }: CheckoutFormProps) {
           ) : null}
         </div>
 
+        {mode === "staging" ? (
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="cpf"
+              className="text-sm font-medium text-zinc-950 dark:text-zinc-50"
+            >
+              CPF
+            </label>
+            <input
+              ref={cpfInputRef}
+              id="cpf"
+              name="cpf"
+              type="text"
+              autoComplete="off"
+              inputMode="numeric"
+              placeholder="000.000.000-00"
+              value={cpf}
+              disabled={isFormLocked}
+              onChange={(event) => {
+                setCpf(event.target.value);
+                if (cpfError) {
+                  setCpfError(validateCpf(event.target.value));
+                }
+              }}
+              onBlur={() => setCpfError(validateCpf(cpf))}
+              aria-invalid={cpfError ? true : undefined}
+              aria-describedby={cpfError ? "cpf-dica cpf-erro" : "cpf-dica"}
+              className={`${inputClassName} ${
+                cpfError
+                  ? "border-red-700 dark:border-red-400"
+                  : "border-zinc-300 dark:border-zinc-700"
+              }`}
+            />
+            <p
+              id="cpf-dica"
+              className="text-sm text-zinc-700 dark:text-zinc-300"
+            >
+              Só no modo staging: a API da Juntos Se Faz exige o documento do
+              cliente. O CPF não é salvo nem enviado a outro lugar.
+            </p>
+            {cpfError ? (
+              <p
+                id="cpf-erro"
+                className="text-sm font-medium text-red-800 dark:text-red-300"
+              >
+                {cpfError}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
         <fieldset className="flex flex-col gap-2">
           <legend className="text-sm font-medium text-zinc-950 dark:text-zinc-50">
             Forma de pagamento
@@ -274,11 +440,23 @@ export function CheckoutForm({ plan }: CheckoutFormProps) {
           </div>
         </fieldset>
 
-        <DemoModePanel
-          scenario={scenario}
-          onSelectScenario={setScenario}
+        <PaymentModePanel
+          mode={mode}
+          onSelectMode={setMode}
+          token={stagingToken}
+          onTokenChange={updateStagingToken}
+          onClearToken={clearStagingToken}
+          tokenInputRef={tokenInputRef}
           disabled={isFormLocked}
         />
+
+        {mode === "demo" ? (
+          <DemoModePanel
+            scenario={scenario}
+            onSelectScenario={setScenario}
+            disabled={isFormLocked}
+          />
+        ) : null}
 
         <button
           ref={payButtonRef}
@@ -308,7 +486,9 @@ export function CheckoutForm({ plan }: CheckoutFormProps) {
             setPhase({
               kind: "canceled",
               message:
-                "Você cancelou o pagamento antes da confirmação. Nada foi cobrado.",
+                mode === "staging"
+                  ? "Você parou de acompanhar este Pix de staging; ele expira sem confirmação. Nada foi cobrado."
+                  : "Você cancelou o pagamento antes da confirmação. Nada foi cobrado.",
             })
           }
           onRetry={handleRetry}
