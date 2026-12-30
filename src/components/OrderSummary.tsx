@@ -38,8 +38,8 @@ export function OrderSummary({ plan }: OrderSummaryProps) {
         </dl>
       </div>
       <p className="mt-4 text-sm leading-6 text-zinc-700 dark:text-zinc-300">
-        Pagamento via Pix. Seus dados e a confirmação do pagamento entram na
-        próxima etapa do checkout.
+        Pagamento via Pix, com aprovação imediata. Não pedimos CPF nem dados
+        de cartão.
       </p>
     </aside>
   );

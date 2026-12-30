@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { getPlan, PLANS, type PlanId } from "@/domain/plans";
+import { CheckoutForm } from "./CheckoutForm";
 import { OrderSummary } from "./OrderSummary";
 import { PlanSelector } from "./PlanSelector";
 import { ProductCard } from "./ProductCard";
@@ -19,6 +20,7 @@ export function CheckoutSection() {
           selectedPlanId={selectedPlanId}
           onSelectPlan={setSelectedPlanId}
         />
+        <CheckoutForm plan={selectedPlan} />
       </div>
       <div className="lg:sticky lg:top-6">
         <OrderSummary plan={selectedPlan} />
