@@ -104,7 +104,9 @@ export class JuntosSeFazGateway implements PaymentGateway {
         customer: {
           name: request.customerName,
           email: request.customerEmail,
-          document: request.customerDocument,
+          // A API espera só dígitos; normaliza aqui também (a tela já
+          // normaliza) para o contrato não depender de quem chama.
+          document: request.customerDocument?.replace(/\D/g, ""),
         },
         metadata: { plan_id: request.planId },
       }),
